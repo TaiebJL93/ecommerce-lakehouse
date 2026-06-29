@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "clickstream-event-v1",
+  "title": "Clickstream Event",
+  "description": "Schema for a single clickstream event emitted by the e-commerce storefront and ingested via Fabric Eventstream.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "session_id",
+    "product_id",
+    "event_type",
+    "event_timestamp"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Globally unique identifier for this event. Used for deduplication. Format: UUID v4.",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+      "examples": ["3f6a5b2c-1d4e-4f89-9abc-0123456789ab"]
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Identifier for the user's browsing session. Groups events from the same visit.",
+      "minLength": 1,
+      "examples": ["sess_abc123def456"]
+    },
+    "product_id": {
+      "type": "string",
+      "description": "Unique product identifier matching the product_id in the product catalog dimension table.",
+      "minLength": 1,
+      "examples": ["SKU-00421", "prod_9981"]
+    },
+    "event_type": {
+      "type": "string",
+      "description": "Type of user interaction. Determines how the event is counted in business metrics.",
+      "enum": ["view", "add_to_cart", "checkout", "purchase"],
+      "examples": ["view", "add_to_cart"]
+    },
+    "event_timestamp": {
+      "type": "string",
+      "description": "ISO 8601 UTC timestamp of when the event occurred on the client side. Used for event-time windowing.",
+      "format": "date-time",
+      "examples": ["2026-06-29T14:23:05.123Z"]
+    },
+    "user_id": {
+      "type": ["string", "null"],
+      "description": "Authenticated user identifier. Null for anonymous sessions.",
+      "examples": ["user_77891", null]
+    },
+    "page_url": {
+      "type": ["string", "null"],
+      "description": "Full URL of the page where the event occurred.",
+      "format": "uri",
+      "examples": ["https://shop.example.com/products/SKU-00421"]
+    },
+    "device_type": {
+      "type": ["string", "null"],
+      "description": "Device category for the session.",
+      "enum": ["web", "mobile", "tablet", null],
+      "examples": ["web", "mobile"]
+    },
+    "channel": {
+      "type": ["string", "null"],
+      "description": "Marketing acquisition channel for the session.",
+      "enum": ["organic", "paid", "email", "social", "direct", null],
+      "examples": ["organic", "paid"]
+    },
+    "properties": {
+      "type": ["object", "null"],
+      "description": "Free-form JSON object for extensible event attributes not covered by the standard schema (e.g., A/B test variant, promo code). Stored as a string in Delta Lake.",
+      "additionalProperties": true,
+      "examples": [{"ab_variant": "B", "promo_code": "SUMMER25"}]
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "event_id": "3f6a5b2c-1d4e-4f89-9abc-0123456789ab",
+      "session_id": "sess_abc123def456",
+      "product_id": "SKU-00421",
+      "event_type": "view",
+      "event_timestamp": "2026-06-29T14:23:05.123Z",
+      "user_id": null,
+      "page_url": "https://shop.example.com/products/SKU-00421",
+      "device_type": "mobile",
+      "channel": "paid",
+      "properties": {"ab_variant": "B"}
+    },
+    {
+      "event_id": "8a2b1c3d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "session_id": "sess_abc123def456",
+      "product_id": "SKU-00421",
+      "event_type": "purchase",
+      "event_timestamp": "2026-06-29T14:31:52.000Z",
+      "user_id": "user_77891",
+      "page_url": "https://shop.example.com/checkout/confirmation",
+      "device_type": "mobile",
+      "channel": "paid",
+      "properties": {"order_id": "ORD-2026-98734", "promo_code": "SUMMER25"}
+    }
+  ]
+}
