@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Lakehouse",
+    "displayName": "ClickstreamLakehouse",
+    "description": "Lakehouse for Bronze, Silver, Gold, and Quarantine clickstream tables"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a1b2c3d4-e5f6-4789-abcd-ef0123456789"
+  }
+}
