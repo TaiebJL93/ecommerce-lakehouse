@@ -138,7 +138,7 @@ description: "Task list for Real-Time Clickstream Lakehouse Pipeline implementat
 
 ### Tests for User Story 4
 
-- [ ] T027 [P] [US4] Create `tests/unit/test_hourly_aggregation.py` with the following tests:
+- [x] T027 [P] [US4] Create `tests/unit/test_hourly_aggregation.py` with the following tests:
   - `test_page_view_count_correct`: 3 view events in same hour → `total_page_views=3`
   - `test_add_to_cart_count_correct`: 2 add_to_cart events → `add_to_cart_count=2`
   - `test_order_count_correct`: 1 purchase event → `order_count=1`
@@ -149,10 +149,10 @@ description: "Task list for Real-Time Clickstream Lakehouse Pipeline implementat
 
 ### Implementation for User Story 4
 
-- [ ] T028 [US4] Create `fabric/03_Gold_Aggregation.Notebook/.platform` with Fabric Git metadata (type=Notebook, displayName="03_Gold_Aggregation", UUID logicalId)
-- [ ] T029 [US4] Implement `fabric/03_Gold_Aggregation.Notebook/notebook-content.py`: read `silver_events` for `event_timestamp >= date_trunc("hour", current_timestamp() - INTERVAL 2 HOURS)`; filter `_late_beyond_window == False`; add `hour_key = date_trunc("hour", col("event_timestamp"))`; apply `groupBy("hour_key").agg(...)` with all metric columns per the canonical code in [data-model.md](data-model.md#gold-aggregation-and-upsert); add `conversion_rate = when(unique_sessions > 0, order_count / unique_sessions).otherwise(0.0)`; add `event_date = to_date("hour_key")`, `event_hour = hour("hour_key")`, `aggregated_at = current_timestamp()`; upsert into `gold_hourly_metrics` via `DeltaTable.merge(...).whenMatchedUpdateAll().whenNotMatchedInsertAll().execute()`
-- [ ] T030 [US4] Add zero-event hour handling in `fabric/03_Gold_Aggregation.Notebook/notebook-content.py`: generate a time-spine DataFrame of all hours in the processing window (using `spark.range` + `date_trunc`); left-join the aggregated metrics onto the time-spine; fill missing metric columns with 0; this guarantees a Gold row exists for every hour even if Silver had zero events for that hour (satisfies FR-011)
-- [ ] T031 [US4] Create `tests/integration/test_gold_pipeline.py` with `test_gold_metrics_accuracy`: create Silver DataFrame with exactly 100 view + 20 add_to_cart + 10 checkout + 5 purchase events across 105 sessions in the same hour; run aggregation; assert Gold DataFrame has 1 row for that hour with all counts correct and `conversion_rate` within tolerance; also assert `aggregated_at` is not null
+- [x] T028 [US4] Create `fabric/03_Gold_Aggregation.Notebook/.platform` with Fabric Git metadata (type=Notebook, displayName="03_Gold_Aggregation", UUID logicalId)
+- [x] T029 [US4] Implement `fabric/03_Gold_Aggregation.Notebook/notebook-content.py`: read `silver_events` for `event_timestamp >= date_trunc("hour", current_timestamp() - INTERVAL 2 HOURS)`; filter `_late_beyond_window == False`; add `hour_key = date_trunc("hour", col("event_timestamp"))`; apply `groupBy("hour_key").agg(...)` with all metric columns per the canonical code in [data-model.md](data-model.md#gold-aggregation-and-upsert); add `conversion_rate = when(unique_sessions > 0, order_count / unique_sessions).otherwise(0.0)`; add `event_date = to_date("hour_key")`, `event_hour = hour("hour_key")`, `aggregated_at = current_timestamp()`; upsert into `gold_hourly_metrics` via `DeltaTable.merge(...).whenMatchedUpdateAll().whenNotMatchedInsertAll().execute()`
+- [x] T030 [US4] Add zero-event hour handling in `fabric/03_Gold_Aggregation.Notebook/notebook-content.py`: generate a time-spine DataFrame of all hours in the processing window (using `spark.range` + `date_trunc`); left-join the aggregated metrics onto the time-spine; fill missing metric columns with 0; this guarantees a Gold row exists for every hour even if Silver had zero events for that hour (satisfies FR-011)
+- [x] T031 [US4] Create `tests/integration/test_gold_pipeline.py` with `test_gold_metrics_accuracy`: create Silver DataFrame with exactly 100 view + 20 add_to_cart + 10 checkout + 5 purchase events across 105 sessions in the same hour; run aggregation; assert Gold DataFrame has 1 row for that hour with all counts correct and `conversion_rate` within tolerance; also assert `aggregated_at` is not null
 
 **Checkpoint**: US4 complete. Run `pytest tests/unit/test_hourly_aggregation.py -v` — all 7 tests pass. Run Gold notebook in Fabric and confirm `gold_hourly_metrics` populates. Open Power BI and confirm Direct Lake semantic model picks up new data without manual refresh.
 
@@ -162,8 +162,8 @@ description: "Task list for Real-Time Clickstream Lakehouse Pipeline implementat
 
 **Purpose**: Data quality monitoring notebook, Fabric Pipeline orchestrator, and final end-to-end validation.
 
-- [ ] T032 [P] Create `fabric/04_Data_Quality_Monitor.Notebook/.platform` with Fabric Git metadata (type=Notebook, displayName="04_Data_Quality_Monitor", UUID logicalId)
-- [ ] T033 Create `fabric/04_Data_Quality_Monitor.Notebook/notebook-content.py`: read `quarantine_events` partitioned by `rejected_date` for today; group by `rejection_code` and count; read `bronze_events` for today and count `_is_valid=True` (valid) and `_is_valid=False` (invalid); display summary table: total_received, valid_count, invalid_count, invalid_rate (%), catalog_miss_count; raise `notebookutils.notebook.exit("DATA_QUALITY_ALERT")` if `invalid_rate > 5%` to allow Fabric Pipeline to catch and notify (satisfies FR-014)
+- [x] T032 [P] Create `fabric/04_Data_Quality_Monitor.Notebook/.platform` with Fabric Git metadata (type=Notebook, displayName="04_Data_Quality_Monitor", UUID logicalId)
+- [x] T033 Create `fabric/04_Data_Quality_Monitor.Notebook/notebook-content.py`: read `quarantine_events` partitioned by `rejected_date` for today; group by `rejection_code` and count; read `bronze_events` for today and count `_is_valid=True` (valid) and `_is_valid=False` (invalid); display summary table: total_received, valid_count, invalid_count, invalid_rate (%), catalog_miss_count; raise `notebookutils.notebook.exit("DATA_QUALITY_ALERT")` if `invalid_rate > 5%` to allow Fabric Pipeline to catch and notify (satisfies FR-014)
 - [ ] T034 [P] Run the full unit test suite with `pytest tests/unit/ -v` and confirm all tests pass; fix any failures before proceeding; record final pass count in a comment at the top of `tests/conftest.py`
 - [ ] T035 Execute quickstart.md [Integration Scenario 1](quickstart.md#integration-scenario-1-end-to-end-event-flow) in Fabric workspace: publish 10 synthetic events and confirm Bronze → Silver → Gold propagation within the SLA windows; document actual observed latencies in `quickstart.md` under a "Observed Latencies" section
 - [ ] T036 Execute quickstart.md [Integration Scenario 4](quickstart.md#integration-scenario-4-hourly-metrics-accuracy) with the exact event counts (100 view + 20 add_to_cart + 10 checkout + 5 purchase from 105 sessions); confirm Gold row matches expected values within tolerance

@@ -1,4 +1,5 @@
 import pytest
+from delta import configure_spark_with_delta_pip
 from pyspark.sql import SparkSession
 
 from src.schemas.bronze_events import BRONZE_SCHEMA
@@ -9,15 +10,15 @@ from src.schemas.silver_events import SILVER_SCHEMA
 
 @pytest.fixture(scope="module")
 def spark():
-    session = (
+    builder = (
         SparkSession.builder
         .master("local[2]")
         .appName("clickstream-tests")
         .config("spark.sql.shuffle.partitions", "4")
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
-        .getOrCreate()
     )
+    session = configure_spark_with_delta_pip(builder).getOrCreate()
     session.sparkContext.setLogLevel("ERROR")
     yield session
     session.stop()

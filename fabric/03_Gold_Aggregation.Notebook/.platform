@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "03_Gold_Aggregation",
+    "description": "Groups Silver events by hour_key, aggregates business metrics, handles zero-event hours via time-spine, upserts into gold_hourly_metrics via Delta MERGE INTO"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "00000000-0000-4000-8000-000000000004"
+  }
+}

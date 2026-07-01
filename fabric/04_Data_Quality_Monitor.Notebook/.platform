@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "04_Data_Quality_Monitor",
+    "description": "Queries quarantine_events and bronze_events for today, computes validation metrics per rejection_code, alerts via notebookutils.exit if invalid rate exceeds 5%"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "00000000-0000-4000-8000-000000000005"
+  }
+}
